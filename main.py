@@ -271,3 +271,78 @@ class AmbulanceCar(Car):
         data["medical_equipment_level"] = self.medical_equipment_level
         data["siren_loudness"] = self.siren_loudness
         return data    
+
+
+
+# garage manger codes ============================================
+
+class GarageManager:
+    def __init__(self, data_file=DATA_FILE):
+        self.data_file = data_file
+        self.cars = {}
+        self.load_data()
+
+    def load_data(self):
+        if not os.path.exists(self.data_file):
+            return
+
+        try:
+            with open(self.data_file, "r", encoding="utf-8") as f:
+                raw_data = json.load(f)
+        except (json.JSONDecodeError, OSError) as e:
+            print(f"[Warning] Could not read '{self.data_file}': {e}")
+            return
+
+        for record in raw_data:
+            try:
+                car = self._car_from_dict(record)
+                self.cars[car.car_number] = car
+            except (ValidationError, KeyError) as e:
+                print(f"[Warning] Skipped record: {e}")
+
+    def save_data(self):
+        try:
+            serializable = [car.to_dict() for car in self.cars.values()]
+            with open(self.data_file, "w", encoding="utf-8") as f:
+                json.dump(serializable, f, indent=4)
+        except OSError as e:
+            print(f"[Error] Could not save data: {e}")
+
+    @staticmethod
+    def _car_from_dict(record):
+        car_type = record["type"]
+        if car_type == "Racer":
+            return Racer(
+                car_number=record["car_number"],
+                name=record["name"],
+                age=record["age"],
+                racing_team=record["racing_team"],
+                speed=record["speed"],
+                capacity=record["capacity"],
+                races_completed=record.get("races_completed", 0),
+                laps_completed=record.get("laps_completed", 0),
+            )
+        elif car_type == "SupportVehicle":
+            return SupportVehicle(
+                car_number=record["car_number"],
+                name=record["name"],
+                age=record["age"],
+                racing_team=record["racing_team"],
+                speed=record["speed"],
+                capacity=record["capacity"],
+                crew_size=record.get("crew_size", 1),
+                reliability_rating=record.get("reliability_rating", 100.0),
+            )
+        elif car_type == "AmbulanceCar":
+            return AmbulanceCar(
+                car_number=record["car_number"],
+                name=record["name"],
+                age=record["age"],
+                racing_team=record["racing_team"],
+                speed=record["speed"],
+                capacity=record["capacity"],
+                medical_equipment_level=record.get("medical_equipment_level", 1),
+                siren_loudness=record.get("siren_loudness", 100.0),
+            )
+        else:
+            raise ValidationError(f"Unknown car type: {car_type}")
