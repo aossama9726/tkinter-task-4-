@@ -19,3 +19,32 @@ class Car(ABC):
         self.racing_team = racing_team
         self.speed = speed
         self.capacity = capacity
+
+    @property
+    def car_number(self):
+        return self._car_number
+
+    @property
+    def name(self):
+        return self._name
+
+    @name.setter
+    def name(self, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValidationError("Name must be a non-empty string.")
+        self._name = value.strip()
+
+    @property
+    def age(self):
+        return self._age
+
+    @age.setter
+    def age(self, value):
+        try:
+            value = int(value)
+        except (ValueError, TypeError):
+            raise ValidationError("Age must be a whole number.")
+        if value < 0:
+            raise ValidationError("Age cannot be negative.")
+        self._age = value
+
