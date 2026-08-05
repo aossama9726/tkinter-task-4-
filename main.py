@@ -111,3 +111,110 @@ class Car(ABC):
     @abstractmethod
     def to_dict(self):
         pass
+
+
+    # types of cars 
+class Racer(Car):
+    def __init__(self, car_number, name, age, racing_team, speed, capacity,
+                 races_completed=0, laps_completed=0):
+        super().__init__(car_number, name, age, racing_team, speed, capacity)
+        self.races_completed = races_completed
+        self.laps_completed = laps_completed
+
+    @property
+    def races_completed(self):
+        return self._races_completed
+
+    @races_completed.setter
+    def races_completed(self, value):
+        try:
+            value = int(value)
+        except (ValueError, TypeError):
+            raise ValidationError("Races completed must be a whole number.")
+        if value < 0:
+            raise ValidationError("Races completed cannot be negative.")
+        self._races_completed = value
+
+    @property
+    def laps_completed(self):
+        return self._laps_completed
+
+    @laps_completed.setter
+    def laps_completed(self, value):
+        try:
+            value = int(value)
+        except (ValueError, TypeError):
+            raise ValidationError("Laps completed must be a whole number.")
+        if value < 0:
+            raise ValidationError("Laps completed cannot be negative.")
+        self._laps_completed = value
+
+    def calculate_performance_score(self):
+        score = (self.speed * 10) + (self.capacity * 1)
+        return round(score, 2)
+
+    def display_info(self):
+        return (
+            f"Type: Racer | Number: {self.car_number} | Name: {self.name} | "
+            f"Team: {self.racing_team} | Score: {self.calculate_performance_score()}"
+        )
+
+    def to_dict(self):
+        data = self._base_to_dict()
+        data["type"] = "Racer"
+        data["races_completed"] = self.races_completed
+        data["laps_completed"] = self.laps_completed
+        return data
+
+
+class SupportVehicle(Car):
+    def __init__(self, car_number, name, age, racing_team, speed, capacity,
+                 crew_size=1, reliability_rating=100.0):
+        super().__init__(car_number, name, age, racing_team, speed, capacity)
+        self.crew_size = crew_size
+        self.reliability_rating = reliability_rating
+
+    @property
+    def crew_size(self):
+        return self._crew_size
+
+    @crew_size.setter
+    def crew_size(self, value):
+        try:
+            value = int(value)
+        except (ValueError, TypeError):
+            raise ValidationError("Crew size must be whole number.")
+        if value <= 0:
+            raise ValidationError("Crew size must be greater than zero.")
+        self._crew_size = value
+
+    @property
+    def reliability_rating(self):
+        return self._reliability_rating
+
+    @reliability_rating.setter
+    def reliability_rating(self, value):
+        try:
+            value = float(value)
+        except (ValueError, TypeError):
+            raise ValidationError("Reliability rating must be a number.")
+        if not (0 <= value <= 100):
+            raise ValidationError("Reliability rating must be between 0 and 100.")
+        self._reliability_rating = value
+
+    def calculate_performance_score(self):
+        score = (self.speed * 5) + (self.capacity * 5)
+        return round(score, 2)
+
+    def display_info(self):
+        return (
+            f"Type: Support | Number: {self.car_number} | Name: {self.name} | "
+            f"Team: {self.racing_team} | Score: {self.calculate_performance_score()}"
+        )
+
+    def to_dict(self):
+        data = self._base_to_dict()
+        data["type"] = "SupportVehicle"
+        data["crew_size"] = self.crew_size
+        data["reliability_rating"] = self.reliability_rating
+        return data
