@@ -3,6 +3,8 @@ import json
 import os
 from tkinter import *
 from abc import ABC, abstractmethod
+import tkinter as tk
+from tkinter import ttk, messagebox
 
 DATA_FILE = "garage_data.json"
 
@@ -346,3 +348,262 @@ class GarageManager:
             )
         else:
             raise ValidationError(f"Unknown car type: {car_type}")
+
+class GarageGUI(Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("Radiator Springs Garage Management System")
+        self.geometry("850x620")
+        
+        self.manager = GarageManager()
+        
+        self.container = Frame(self)
+        self.container.pack(fill="both", expand=True)
+
+        self.show_login_screen()
+
+    def show_login_screen(self):
+        self.clear_container()
+        
+        frame = Frame(self.container, padding=20)
+        frame.place(relx=0.5, rely=0.5, anchor="center")
+
+        Label(frame, text="Sheriff Authentication", font=("Helvetica", 16, "bold")).grid(row=0, column=0, columnspan=2, pady=10)
+
+        Label(frame, text="Username:").grid(row=1, column=0, sticky="e", pady=5)
+        username_entry = Entry(frame)
+        username_entry.grid(row=1, column=1, pady=5)
+
+        Label(frame, text="Password:").grid(row=2, column=0, sticky="e", pady=5)
+        password_entry = Entry(frame, show="*")
+        password_entry.grid(row=2, column=1, pady=5)
+
+        def attempt_login():
+            user = username_entry.get().strip()
+            pwd = password_entry.get().strip()
+            if user == "sheriff" and pwd == "radiator123":
+                self.show_main_dashboard()
+            else:
+                messagebox.showerror("Access Denied", "Invalid Credentials!")
+
+        Button(frame, text="Login", command=attempt_login).grid(row=3, column=0, columnspan=2, pady=15)
+
+    def show_main_dashboard(self):
+        self.clear_container()
+
+        header = Frame(self.container, padding=10)
+        header.pack(fill="x")
+        Label(header, text="Radiator Springs Garage Dashboard", font=("Helvetica", 14, "bold")).pack(side="left")
+        Button(header, text="Logout", command=self.show_login_screen).pack(side="right")
+
+        self.notebook = ttk.Notebook(self.container)
+        self.notebook.pack(fill="both", expand=True, padx=10, pady=10)
+
+        self.create_checkin_tab()
+        self.create_view_tab()
+        self.create_tuneup_tab()
+        self.create_retire_tab()
+
+    def create_checkin_tab(self):
+        tab = Frame(self.notebook, padding=15)
+        self.notebook.add(tab, text="Check-In Vehicle")
+
+        Label(tab, text="Vehicle Type:").grid(row=0, column=0, sticky="w", pady=5)
+        type_var = StringVar(value="Racer")
+        type_combo = ttk.Combobox(tab, textvariable=type_var, values=["Racer", "SupportVehicle", "AmbulanceCar"], state="readonly")
+        type_combo.grid(row=0, column=1, pady=5, sticky="w")
+
+        labels = ["Car Number:", "Name:", "Age:", "Racing Team:", "Speed (km/h):", "Capacity (L):"]
+        entries = {}
+        
+        for i, text in enumerate(labels, start=1):
+            Label(tab, text=text).grid(row=i, column=0, sticky="w", pady=3)
+            e = ttk.Entry(tab)
+            e.grid(row=i, column=1, pady=3, sticky="we")
+            entries[text] = e
+
+        dynamic_frame = Frame(tab)
+        dynamic_frame.grid(row=7, column=0, columnspan=2, pady=10, sticky="w")
+
+        dyn_entries = {}
+
+        def update_dynamic_fields(*args):
+            for child in dynamic_frame.winfo_children():
+                child.destroy()
+            dyn_entries.clear()
+
+            vtype = type_var.get()
+            if vtype == "Racer":
+                Label(dynamic_frame, text="Races Completed:").grid(row=0, column=0, sticky="w", pady=3)
+                e1 = Entry(dynamic_frame)
+                e1.grid(row=0, column=1, pady=3)
+                dyn_entries["races"] = e1
+
+                Label(dynamic_frame, text="Laps Completed:").grid(row=1, column=0, sticky="w", pady=3)
+                e2 = Entry(dynamic_frame)
+                e2.grid(row=1, column=1, pady=3)
+                dyn_entries["laps"] = e2
+
+            elif vtype == "SupportVehicle":
+                Label(dynamic_frame, text="Crew Size:").grid(row=0, column=0, sticky="w", pady=3)
+                e1 = Entry(dynamic_frame)
+                e1.grid(row=0, column=1, pady=3)
+                dyn_entries["crew"] = e1
+
+                Label(dynamic_frame, text="Reliability Rating (%):").grid(row=1, column=0, sticky="w", pady=3)
+                e2 = Entry(dynamic_frame)
+                e2.grid(row=1, column=1, pady=3)
+                dyn_entries["reliability"] = e2
+
+            elif vtype == "AmbulanceCar":
+                Label(dynamic_frame, text="Medical Equip Level (1-5):").grid(row=0, column=0, sticky="w", pady=3)
+                e1 = Entry(dynamic_frame)
+                e1.grid(row=0, column=1, pady=3)
+                dyn_entries["equip"] = e1
+
+                Label(dynamic_frame, text="Siren Loudness (dB):").grid(row=1, column=0, sticky="w", pady=3)
+                e2 = Entry(dynamic_frame)
+                e2.grid(row=1, column=1, pady=3)
+                dyn_entries["siren"] = e2
+
+        type_var.trace_add("write", update_dynamic_fields)
+        update_dynamic_fields()
+
+        def submit_checkin():
+            try:
+                num = entries["Car Number:"].get().strip()
+                name = entries["Name:"].get().strip()
+                age = entries["Age:"].get().strip()
+                team = entries["Racing Team:"].get().strip()
+                spd = entries["Speed (km/h):"].get().strip()
+                cap = entries["Capacity (L):"].get().strip()
+
+                if num in self.manager.cars:
+                    raise ValidationError("Car Number already exists.")
+
+                vtype = type_var.get()
+                if vtype == "Racer":
+                    races = dyn_entries["races"].get().strip() or 0
+                    laps = dyn_entries["laps"].get().strip() or 0
+                    car = Racer(num, name, age, team, spd, cap, races, laps)
+                elif vtype == "SupportVehicle":
+                    crew = dyn_entries["crew"].get().strip() or 1
+                    rel = dyn_entries["reliability"].get().strip() or 100.0
+                    car = SupportVehicle(num, name, age, team, spd, cap, crew, rel)
+                elif vtype == "AmbulanceCar":
+                    equip = dyn_entries["equip"].get().strip() or 1
+                    siren = dyn_entries["siren"].get().strip() or 100.0
+                    car = AmbulanceCar(num, name, age, team, spd, cap, equip, siren)
+
+                self.manager.cars[num] = car
+                self.manager.save_data()
+                messagebox.showinfo("Success", f"Vehicle '{name}' checked in successfully!")
+                self.refresh_view_table()
+            except ValidationError as ve:
+                messagebox.showerror("Validation Error", str(ve))
+            except Exception as e:
+                messagebox.showerror("Error", f"Invalid Input: {e}")
+
+        ttk.Button(tab, text="Check-In Vehicle", command=submit_checkin).grid(row=8, column=0, columnspan=2, pady=10)
+
+    def create_view_tab(self):
+        tab = Frame(self.notebook, padding=10)
+        self.notebook.add(tab, text="View Garage")
+
+        cols = ("Number", "Type", "Name", "Team", "Speed", "Capacity", "Score")
+        self.tree = ttk.Treeview(tab, columns=cols, show="headings")
+        
+        for col in cols:
+            self.tree.heading(col, text=col)
+            self.tree.column(col, width=105, anchor="center")
+
+        self.tree.pack(fill="both", expand=True)
+        self.refresh_view_table()
+
+    def refresh_view_table(self):
+        if hasattr(self, 'tree'):
+            for item in self.tree.get_children():
+                self.tree.delete(item)
+            for car in self.manager.cars.values():
+                vtype = car.__class__.__name__
+                score = car.calculate_performance_score()
+                self.tree.insert("", "end", values=(car.car_number, vtype, car.name, car.racing_team, car.speed, car.capacity, score))
+
+    def create_tuneup_tab(self):
+        tab = Frame(self.notebook, padding=15)
+        self.notebook.add(tab, text="Search & Tune-Up")
+
+        search_frame = Frame(tab)
+        search_frame.pack(fill="x", pady=5)
+
+        Label(search_frame, text="Car Number:").pack(side="left", padx=5)
+        search_entry = Entry(search_frame)
+        search_entry.pack(side="left", padx=5)
+
+        form_frame = Frame(tab, padding=10)
+        form_frame.pack(fill="both", expand=True)
+
+        entries = {}
+
+        def fetch_car():
+            cnum = search_entry.get().strip()
+            car = self.manager.cars.get(cnum)
+            for child in form_frame.winfo_children():
+                child.destroy()
+            entries.clear()
+
+            if not car:
+                messagebox.showerror("Not Found", "Car number not found!")
+                return
+
+            Label(form_frame, text=f"Editing Car: {car.name} ({car.__class__.__name__})", font=("Helvetica", 11, "bold")).grid(row=0, column=0, columnspan=2, pady=10)
+            
+            fields = [("Name", car.name), ("Speed", car.speed), ("Capacity", car.capacity)]
+            for i, (label, val) in enumerate(fields, start=1):
+                Label(form_frame, text=f"{label}:").grid(row=i, column=0, sticky="w", pady=3)
+                e = Entry(form_frame)
+                e.insert(0, str(val))
+                e.grid(row=i, column=1, pady=3)
+                entries[label] = e
+
+            def apply_tuneup():
+                try:
+                    car.name = entries["Name"].get()
+                    car.speed = float(entries["Speed"].get())
+                    car.capacity = float(entries["Capacity"].get())
+                    self.manager.save_data()
+                    messagebox.showinfo("Updated", "Car specifications updated successfully!")
+                    self.refresh_view_table()
+                except Exception as ex:
+                    messagebox.showerror("Error", str(ex))
+
+            Button(form_frame, text="Save Updates", command=apply_tuneup).grid(row=4, column=0, columnspan=2, pady=15)
+
+        Button(search_frame, text="Search", command=fetch_car).pack(side="left", padx=5)
+
+    def create_retire_tab(self):
+        tab = Frame(self.notebook, padding=15)
+        self.notebook.add(tab, text="Retire Vehicle")
+
+        Label(tab, text="Enter Car Number to Retire:").pack(anchor="w", pady=5)
+        retire_entry = Entry(tab)
+        retire_entry.pack(anchor="w", pady=5)
+
+        def confirm_retire():
+            cnum = retire_entry.get().strip()
+            if cnum not in self.manager.cars:
+                messagebox.showerror("Error", "Car Number not found.")
+                return
+
+            car = self.manager.cars[cnum]
+            if messagebox.askyesno("Confirm Retirement", f"Are you sure you want to retire '{car.name}'?"):
+                del self.manager.cars[cnum]
+                self.manager.save_data()
+                messagebox.showinfo("Success", f"Car #{cnum} has been retired.")
+                self.refresh_view_table()
+
+        Button(tab, text="Retire Car", command=confirm_retire).pack(anchor="w", pady=10)
+
+    def clear_container(self):
+        for widget in self.container.winfo_children():
+            widget.destroy()
