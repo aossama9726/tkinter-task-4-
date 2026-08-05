@@ -1,0 +1,13 @@
+[
+    {
+        "car_number": "0123",
+        "name": "pop",
+        "age": 3,
+        "racing_team": "mia",
+        "speed": 180.0,
+        "capacity": 240.0,
+        "type": "Racer",
+        "races_completed": 100,
+        "laps_completed": 900
+    }
+]

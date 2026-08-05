@@ -93,11 +93,11 @@ class Car(ABC):
         self._capacity = value
 
     @abstractmethod
-    def cal_performance_score(self):
+    def calculate_performance_score(self):
         pass
 
     @abstractmethod
-    def play_info(self):
+    def display_info(self):
         pass
 
     def _base_to_dict(self):
@@ -349,7 +349,7 @@ class GarageManager:
         else:
             raise ValidationError(f"Unknown car type: {car_type}")
 
-class GarageGUI(Tk):
+class GarageGUI(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Garage Management System")
@@ -357,7 +357,7 @@ class GarageGUI(Tk):
         
         self.manager = GarageManager()
         
-        self.container = Frame(self)
+        self.container = ttk.Frame(self)
         self.container.pack(fill="both", expand=True)
 
         self.show_login_screen()
@@ -365,17 +365,17 @@ class GarageGUI(Tk):
     def show_login_screen(self):
         self.clear_container()
         
-        frame = Frame(self.container, padding=20)
+        frame = ttk.Frame(self.container, padding=20)
         frame.place(relx=0.5, rely=0.5, anchor="center")
 
-        Label(frame, text="admin", font=("Helvetica", 16, "bold")).grid(row=0, column=0, columnspan=2, pady=10)
+        ttk.Label(frame, text="Welcome ya ged3an", font=("Helvetica", 16, "bold")).grid(row=0, column=0, columnspan=2, pady=10)
 
-        Label(frame, text="Username:").grid(row=1, column=0, sticky="e", pady=5)
-        username_entry = Entry(frame)
+        ttk.Label(frame, text="Username:").grid(row=1, column=0, sticky="e", pady=5)
+        username_entry = ttk.Entry(frame)
         username_entry.grid(row=1, column=1, pady=5)
 
-        Label(frame, text="Password:").grid(row=2, column=0, sticky="e", pady=5)
-        password_entry = Entry(frame, show="*")
+        ttk.Label(frame, text="Password:").grid(row=2, column=0, sticky="e", pady=5)
+        password_entry = ttk.Entry(frame, show="*")
         password_entry.grid(row=2, column=1, pady=5)
 
         def attempt_login():
@@ -386,15 +386,15 @@ class GarageGUI(Tk):
             else:
                 messagebox.showerror("Access Denied", "Invalid Credentials!")
 
-        Button(frame, text="Login", command=attempt_login).grid(row=3, column=0, columnspan=2, pady=15)
+        ttk.Button(frame, text="Login", command=attempt_login).grid(row=3, column=0, columnspan=2, pady=15)
 
     def show_main_dashboard(self):
         self.clear_container()
 
-        header = Frame(self.container, padding=10)
+        header = ttk.Frame(self.container, padding=10)
         header.pack(fill="x")
-        Label(header, text="Radiator Springs Garage Dashboard", font=("Helvetica", 14, "bold")).pack(side="left")
-        Button(header, text="Logout", command=self.show_login_screen).pack(side="right")
+        ttk.Label(header, text="Radiator Springs Garage Dashboard", font=("Helvetica", 14, "bold")).pack(side="left")
+        ttk.Button(header, text="Logout", command=self.show_login_screen).pack(side="right")
 
         self.notebook = ttk.Notebook(self.container)
         self.notebook.pack(fill="both", expand=True, padx=10, pady=10)
@@ -405,11 +405,11 @@ class GarageGUI(Tk):
         self.create_retire_tab()
 
     def create_checkin_tab(self):
-        tab = Frame(self.notebook, padding=15)
+        tab = ttk.Frame(self.notebook, padding=15)
         self.notebook.add(tab, text="Check-In Vehicle")
 
-        Label(tab, text="Vehicle Type:").grid(row=0, column=0, sticky="w", pady=5)
-        type_var = StringVar(value="Racer")
+        ttk.Label(tab, text="Vehicle Type:").grid(row=0, column=0, sticky="w", pady=5)
+        type_var = tk.StringVar(value="Racer")
         type_combo = ttk.Combobox(tab, textvariable=type_var, values=["Racer", "SupportVehicle", "AmbulanceCar"], state="readonly")
         type_combo.grid(row=0, column=1, pady=5, sticky="w")
 
@@ -417,12 +417,12 @@ class GarageGUI(Tk):
         entries = {}
         
         for i, text in enumerate(labels, start=1):
-            Label(tab, text=text).grid(row=i, column=0, sticky="w", pady=3)
+            ttk.Label(tab, text=text).grid(row=i, column=0, sticky="w", pady=3)
             e = ttk.Entry(tab)
             e.grid(row=i, column=1, pady=3, sticky="we")
             entries[text] = e
 
-        dynamic_frame = Frame(tab)
+        dynamic_frame = ttk.Frame(tab)
         dynamic_frame.grid(row=7, column=0, columnspan=2, pady=10, sticky="w")
 
         dyn_entries = {}
@@ -434,35 +434,35 @@ class GarageGUI(Tk):
 
             vtype = type_var.get()
             if vtype == "Racer":
-                Label(dynamic_frame, text="Races Completed:").grid(row=0, column=0, sticky="w", pady=3)
-                e1 = Entry(dynamic_frame)
+                ttk.Label(dynamic_frame, text="Races Completed:").grid(row=0, column=0, sticky="w", pady=3)
+                e1 = ttk.Entry(dynamic_frame)
                 e1.grid(row=0, column=1, pady=3)
                 dyn_entries["races"] = e1
 
-                Label(dynamic_frame, text="Laps Completed:").grid(row=1, column=0, sticky="w", pady=3)
-                e2 = Entry(dynamic_frame)
+                ttk.Label(dynamic_frame, text="Laps Completed:").grid(row=1, column=0, sticky="w", pady=3)
+                e2 = ttk.Entry(dynamic_frame)
                 e2.grid(row=1, column=1, pady=3)
                 dyn_entries["laps"] = e2
 
             elif vtype == "SupportVehicle":
-                Label(dynamic_frame, text="Crew Size:").grid(row=0, column=0, sticky="w", pady=3)
-                e1 = Entry(dynamic_frame)
+                ttk.Label(dynamic_frame, text="Crew Size:").grid(row=0, column=0, sticky="w", pady=3)
+                e1 = ttk.Entry(dynamic_frame)
                 e1.grid(row=0, column=1, pady=3)
                 dyn_entries["crew"] = e1
 
-                Label(dynamic_frame, text="Reliability Rating (%):").grid(row=1, column=0, sticky="w", pady=3)
-                e2 = Entry(dynamic_frame)
+                ttk.Label(dynamic_frame, text="Reliability Rating (%):").grid(row=1, column=0, sticky="w", pady=3)
+                e2 = ttk.Entry(dynamic_frame)
                 e2.grid(row=1, column=1, pady=3)
                 dyn_entries["reliability"] = e2
 
             elif vtype == "AmbulanceCar":
-                Label(dynamic_frame, text="Medical Equip Level (1-5):").grid(row=0, column=0, sticky="w", pady=3)
-                e1 = Entry(dynamic_frame)
+                ttk.Label(dynamic_frame, text="Medical Equip Level (1-5):").grid(row=0, column=0, sticky="w", pady=3)
+                e1 = ttk.Entry(dynamic_frame)
                 e1.grid(row=0, column=1, pady=3)
                 dyn_entries["equip"] = e1
 
-                Label(dynamic_frame, text="Siren Loudness (dB):").grid(row=1, column=0, sticky="w", pady=3)
-                e2 = Entry(dynamic_frame)
+                ttk.Label(dynamic_frame, text="Siren Loudness (dB):").grid(row=1, column=0, sticky="w", pady=3)
+                e2 = ttk.Entry(dynamic_frame)
                 e2.grid(row=1, column=1, pady=3)
                 dyn_entries["siren"] = e2
 
@@ -506,8 +506,8 @@ class GarageGUI(Tk):
 
         ttk.Button(tab, text="Check-In Vehicle", command=submit_checkin).grid(row=8, column=0, columnspan=2, pady=10)
 
-    def create_view(self):
-        tab = Frame(self.notebook, padding=10)
+    def create_view_tab(self):
+        tab = ttk.Frame(self.notebook, padding=10)
         self.notebook.add(tab, text="View Garage")
 
         cols = ("Number", "Type", "Name", "Team", "Speed", "Capacity", "Score")
@@ -520,7 +520,7 @@ class GarageGUI(Tk):
         self.tree.pack(fill="both", expand=True)
         self.refresh_view_table()
 
-    def refresh_view(self):
+    def refresh_view_table(self):
         if hasattr(self, 'tree'):
             for item in self.tree.get_children():
                 self.tree.delete(item)
@@ -529,18 +529,18 @@ class GarageGUI(Tk):
                 score = car.calculate_performance_score()
                 self.tree.insert("", "end", values=(car.car_number, vtype, car.name, car.racing_team, car.speed, car.capacity, score))
 
-    def create_tuneup(self):
-        tab = Frame(self.notebook, padding=15)
+    def create_tuneup_tab(self):
+        tab = ttk.Frame(self.notebook, padding=15)
         self.notebook.add(tab, text="Search & Tune-Up")
 
-        search_frame = Frame(tab)
+        search_frame = ttk.Frame(tab)
         search_frame.pack(fill="x", pady=5)
 
-        Label(search_frame, text="Car Number:").pack(side="left", padx=5)
-        search_entry = Entry(search_frame)
+        ttk.Label(search_frame, text="Car Number:").pack(side="left", padx=5)
+        search_entry = ttk.Entry(search_frame)
         search_entry.pack(side="left", padx=5)
 
-        form_frame = Frame(tab, padding=10)
+        form_frame = ttk.Frame(tab, padding=10)
         form_frame.pack(fill="both", expand=True)
 
         entries = {}
@@ -556,12 +556,12 @@ class GarageGUI(Tk):
                 messagebox.showerror("Not Found", "Car number not found!")
                 return
 
-            Label(form_frame, text=f"Editing Car: {car.name} ({car.__class__.__name__})", font=("Helvetica", 11, "bold")).grid(row=0, column=0, columnspan=2, pady=10)
+            ttk.Label(form_frame, text=f"Editing Car: {car.name} ({car.__class__.__name__})", font=("Helvetica", 11, "bold")).grid(row=0, column=0, columnspan=2, pady=10)
             
             fields = [("Name", car.name), ("Speed", car.speed), ("Capacity", car.capacity)]
             for i, (label, val) in enumerate(fields, start=1):
-                Label(form_frame, text=f"{label}:").grid(row=i, column=0, sticky="w", pady=3)
-                e = Entry(form_frame)
+                ttk.Label(form_frame, text=f"{label}:").grid(row=i, column=0, sticky="w", pady=3)
+                e = ttk.Entry(form_frame)
                 e.insert(0, str(val))
                 e.grid(row=i, column=1, pady=3)
                 entries[label] = e
@@ -577,16 +577,16 @@ class GarageGUI(Tk):
                 except Exception as ex:
                     messagebox.showerror("Error", str(ex))
 
-            Button(form_frame, text="Save Updates", command=apply_tuneup).grid(row=4, column=0, columnspan=2, pady=15)
+            ttk.Button(form_frame, text="Save Updates", command=apply_tuneup).grid(row=4, column=0, columnspan=2, pady=15)
 
-        Button(search_frame, text="Search", command=fetch_car).pack(side="left", padx=5)
+        ttk.Button(search_frame, text="Search", command=fetch_car).pack(side="left", padx=5)
 
     def create_retire_tab(self):
-        tab = Frame(self.notebook, padding=15)
+        tab = ttk.Frame(self.notebook, padding=15)
         self.notebook.add(tab, text="Retire Vehicle")
 
-        Label(tab, text="Enter Car Number to Retire:").pack(anchor="w", pady=5)
-        retire_entry = Entry(tab)
+        ttk.Label(tab, text="Enter Car Number to Retire:").pack(anchor="w", pady=5)
+        retire_entry = ttk.Entry(tab)
         retire_entry.pack(anchor="w", pady=5)
 
         def confirm_retire():
@@ -602,7 +602,7 @@ class GarageGUI(Tk):
                 messagebox.showinfo("Success", f"Car #{cnum} has been retired.")
                 self.refresh_view_table()
 
-        Button(tab, text="Retire Car", command=confirm_retire).pack(anchor="w", pady=10)
+        ttk.Button(tab, text="Retire Car", command=confirm_retire).pack(anchor="w", pady=10)
 
     def clear_container(self):
         for widget in self.container.winfo_children():
