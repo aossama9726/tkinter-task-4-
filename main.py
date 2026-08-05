@@ -218,3 +218,56 @@ class SupportVehicle(Car):
         data["crew_size"] = self.crew_size
         data["reliability_rating"] = self.reliability_rating
         return data
+
+# bonus ------------------------------------------------------------------------------------
+class AmbulanceCar(Car):
+    def __init__(self, car_number, name, age, racing_team, speed, capacity,
+                 medical_equipment_level=1, siren_loudness=100.0):
+        super().__init__(car_number, name, age, racing_team, speed, capacity)
+        self.medical_equipment_level = medical_equipment_level
+        self.siren_loudness = siren_loudness
+
+    @property
+    def medical_equipment_level(self):
+        return self._medical_equipment_level
+
+    @medical_equipment_level.setter
+    def medical_equipment_level(self, value):
+        try:
+            value = int(value)
+        except (ValueError, TypeError):
+            raise ValidationError("Medical equipment level must be a whole number.")
+        if not (1 <= value <= 5):
+            raise ValidationError("Medical equipment level must be between 1 and 5.")
+        self._medical_equipment_level = value
+
+    @property
+    def siren_loudness(self):
+        return self._siren_loudness
+
+    @siren_loudness.setter
+    def siren_loudness(self, value):
+        try:
+            value = float(value)
+        except (ValueError, TypeError):
+            raise ValidationError("Siren loudness must be a number.")
+        if value <= 0:
+            raise ValidationError("Siren loudness must be positive.")
+        self._siren_loudness = value
+
+    def calculate_performance_score(self):
+        score = (self.speed * 10) + (self.capacity * 10)
+        return round(score, 2)
+
+    def display_info(self):
+        return (
+            f"Type: Ambulance | Number: {self.car_number} | Name: {self.name} | "
+            f"Team: {self.racing_team} | Score: {self.calculate_performance_score()}"
+        )
+
+    def to_dict(self):
+        data = self._base_to_dict()
+        data["type"] = "AmbulanceCar"
+        data["medical_equipment_level"] = self.medical_equipment_level
+        data["siren_loudness"] = self.siren_loudness
+        return data    
