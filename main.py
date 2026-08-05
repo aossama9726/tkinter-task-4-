@@ -93,11 +93,11 @@ class Car(ABC):
         self._capacity = value
 
     @abstractmethod
-    def calculate_performance_score(self):
+    def cal_performance_score(self):
         pass
 
     @abstractmethod
-    def display_info(self):
+    def play_info(self):
         pass
 
     def _base_to_dict(self):
@@ -352,7 +352,7 @@ class GarageManager:
 class GarageGUI(Tk):
     def __init__(self):
         super().__init__()
-        self.title("Radiator Springs Garage Management System")
+        self.title("Garage Management System")
         self.geometry("850x620")
         
         self.manager = GarageManager()
@@ -368,7 +368,7 @@ class GarageGUI(Tk):
         frame = Frame(self.container, padding=20)
         frame.place(relx=0.5, rely=0.5, anchor="center")
 
-        Label(frame, text="Sheriff Authentication", font=("Helvetica", 16, "bold")).grid(row=0, column=0, columnspan=2, pady=10)
+        Label(frame, text="admin", font=("Helvetica", 16, "bold")).grid(row=0, column=0, columnspan=2, pady=10)
 
         Label(frame, text="Username:").grid(row=1, column=0, sticky="e", pady=5)
         username_entry = Entry(frame)
@@ -381,7 +381,7 @@ class GarageGUI(Tk):
         def attempt_login():
             user = username_entry.get().strip()
             pwd = password_entry.get().strip()
-            if user == "sheriff" and pwd == "radiator123":
+            if user == "ahmed" and pwd == "123":
                 self.show_main_dashboard()
             else:
                 messagebox.showerror("Access Denied", "Invalid Credentials!")
@@ -506,7 +506,7 @@ class GarageGUI(Tk):
 
         ttk.Button(tab, text="Check-In Vehicle", command=submit_checkin).grid(row=8, column=0, columnspan=2, pady=10)
 
-    def create_view_tab(self):
+    def create_view(self):
         tab = Frame(self.notebook, padding=10)
         self.notebook.add(tab, text="View Garage")
 
@@ -520,7 +520,7 @@ class GarageGUI(Tk):
         self.tree.pack(fill="both", expand=True)
         self.refresh_view_table()
 
-    def refresh_view_table(self):
+    def refresh_view(self):
         if hasattr(self, 'tree'):
             for item in self.tree.get_children():
                 self.tree.delete(item)
@@ -529,7 +529,7 @@ class GarageGUI(Tk):
                 score = car.calculate_performance_score()
                 self.tree.insert("", "end", values=(car.car_number, vtype, car.name, car.racing_team, car.speed, car.capacity, score))
 
-    def create_tuneup_tab(self):
+    def create_tuneup(self):
         tab = Frame(self.notebook, padding=15)
         self.notebook.add(tab, text="Search & Tune-Up")
 
@@ -607,3 +607,7 @@ class GarageGUI(Tk):
     def clear_container(self):
         for widget in self.container.winfo_children():
             widget.destroy()
+
+if __name__ == "__main__":
+    app = GarageGUI()
+    app.mainloop()
